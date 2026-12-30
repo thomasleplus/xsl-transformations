@@ -38,6 +38,11 @@ import org.xml.sax.SAXException;
 /** Tests XSL transformations. */
 public class TestXSLT {
 
+  /** Creates the test. */
+  public TestXSLT() {
+    super();
+  }
+
   /** The main resources directory. */
   private static final String MAIN_RESOURCES_DIR = "src/main/resources";
 
@@ -80,6 +85,15 @@ public class TestXSLT {
     }
   }
 
+  /**
+   * Tests an XSL transformation against each input file found in its test directory.
+   *
+   * @param xsltFile the XSLT file to test
+   * @throws IOException if an I/O error occurs
+   * @throws TransformerException if an unrecoverable error occurs during the course of the
+   *     transformation
+   * @throws SAXException if a SAX error occurs
+   */
   private void testXSLTs(final File xsltFile)
       throws IOException, TransformerException, SAXException {
     final String testDirName = xsltFile.getPath().replace(MAIN_RESOURCES_DIR, TEST_RESOURCES_DIR);
@@ -114,6 +128,18 @@ public class TestXSLT {
     }
   }
 
+  /**
+   * Applies an XSL transformation to an input file and compares the result with the expected
+   * output, as XML, JSON or plain file depending on its content type.
+   *
+   * @param xsltFile the XSLT file to apply
+   * @param inputFile the input file
+   * @param expectedOutputFile the expected output file
+   * @throws TransformerException if an unrecoverable error occurs during the course of the
+   *     transformation
+   * @throws SAXException if a SAX error occurs
+   * @throws IOException if an I/O error occurs
+   */
   private void testXSLT(final File xsltFile, final File inputFile, final File expectedOutputFile)
       throws TransformerException, SAXException, IOException {
     final File actualOutputFile = applyXSLT(inputFile, xsltFile);
@@ -127,19 +153,37 @@ public class TestXSLT {
     }
   }
 
+  /**
+   * Asserts that two files have the same JSON content.
+   *
+   * @param expectedOutputFile the expected output file
+   * @param actualOutputFile the actual output file
+   */
   private void compareJSON(final File expectedOutputFile, final File actualOutputFile) {
     assertThat(actualOutputFile, isSameJSONas(expectedOutputFile));
   }
 
+  /**
+   * Creates a matcher for files with the same JSON content as the expected file.
+   *
+   * @param expected the expected file
+   * @return the matcher
+   */
   private Matcher<File> isSameJSONas(final File expected) {
     return new JSONMatcher(expected);
   }
 
+  /** Matches files with the same JSON content as an expected file. */
   private static final class JSONMatcher extends BaseMatcher<File> {
 
     /** The expected file. */
     private final File expected;
 
+    /**
+     * Creates the matcher.
+     *
+     * @param expectedFile the expected file
+     */
     private JSONMatcher(final File expectedFile) {
       this.expected = expectedFile;
     }
@@ -163,6 +207,13 @@ public class TestXSLT {
     }
   }
 
+  /**
+   * Asserts that two files have the same content.
+   *
+   * @param expectedOutputFile the expected output file
+   * @param actualOutputFile the actual output file
+   * @throws IOException if an I/O error occurs
+   */
   private void compareFile(final File expectedOutputFile, final File actualOutputFile)
       throws IOException {
     assertTrue(
@@ -170,6 +221,14 @@ public class TestXSLT {
         "Files differ (expected: " + expectedOutputFile + ", actual: " + actualOutputFile + ")");
   }
 
+  /**
+   * Asserts that two files have the same XML content, ignoring whitespace.
+   *
+   * @param expectedOutputFile the expected output file
+   * @param actualOutputFile the actual output file
+   * @throws SAXException if a SAX error occurs
+   * @throws IOException if an I/O error occurs
+   */
   private void compareXML(final File expectedOutputFile, final File actualOutputFile)
       throws SAXException, IOException {
     try (Reader actualOutputFileReader = new FileReader(actualOutputFile);
@@ -184,6 +243,16 @@ public class TestXSLT {
     }
   }
 
+  /**
+   * Applies an XSL transformation to an input file, writing the result under the build directory.
+   *
+   * @param inputFile the input file
+   * @param xsltFile the XSLT file to apply
+   * @return the output file
+   * @throws TransformerException if an unrecoverable error occurs during the course of the
+   *     transformation
+   * @throws IOException if an I/O error occurs
+   */
   private File applyXSLT(final File inputFile, final File xsltFile)
       throws TransformerException, IOException {
     final File outputFile = new File(inputFile.getPath().replace(TEST_RESOURCES_DIR, BUILD_DIR));
